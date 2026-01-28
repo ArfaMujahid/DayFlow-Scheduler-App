@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Dayflow{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/modal.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+<body data-theme="{{ user_settings.theme|default:'light' }}">
+  <div class="page">
+    <header class="brand">
+      <div class="logo">DF</div>
+      <div class="brand-text">
+        <div class="title">Dayflow</div>
+        <div class="subtitle">Own your hours. Shape your week.</div>
+      </div>
+    </header>
+
+    <main class="card">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="foot">
+      <span>Dayflow Backend</span>
+      <span class="dot">*</span>
+      <span>Secure Auth</span>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="errorModalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+      <h3 id="errorModalTitle">Something went wrong</h3>
+      <p id="errorModalMessage">An unexpected error occurred.</p>
+      <div class="modal-actions">
+        <button class="button primary" type="button" data-modal-close>OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

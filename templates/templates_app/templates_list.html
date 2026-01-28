@@ -1,0 +1,111 @@
+{% extends "app_base.html" %}
+{% block title %}Templates - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Day Templates</h1>
+      <p class="page-subtitle">Build a single-day plan you can apply to any date.</p>
+    </div>
+    <div class="actions">
+      <a class="button primary" href="{% url 'templates_app:template_create' %}">New Template</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      {% for template in templates %}
+        <div class="item">
+          <div class="item-title">
+            <span>{{ template.name }}</span>
+          </div>
+          <p class="muted">{{ template.description|default:'No description' }}</p>
+          <div class="actions">
+            <a class="button ghost" href="{% url 'templates_app:template_detail' template.id %}">Open</a>
+            <button
+              class="button ghost"
+              type="button"
+              data-open-template-edit
+              data-template-id="{{ template.id }}"
+              data-template-name="{{ template.name }}"
+              data-template-description="{{ template.description|default:'' }}"
+            >
+              Edit
+            </button>
+            <a class="button ghost" href="{% url 'templates_app:template_duplicate' template.id %}">Duplicate</a>
+            <button
+              class="button ghost"
+              type="button"
+              data-confirm-delete
+              data-delete-url="{% url 'templates_app:template_delete' template.id %}"
+              data-delete-message="Delete &quot;{{ template.name }}&quot;?"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      {% empty %}
+        <div class="item">
+          <p>No templates yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="templateEditListBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="templateEditListTitle">
+      <h3 id="templateEditListTitle">Edit Template</h3>
+      <p>Update the name or description of this template.</p>
+      <form class="form" method="post" id="templateEditListForm">
+        {% csrf_token %}
+        <label class="field">
+          <span>Name</span>
+          <input type="text" name="name" id="templateEditListName" required />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <input type="text" name="description" id="templateEditListDescription" />
+        </label>
+        <div class="modal-actions">
+          <button class="button ghost" type="button" data-template-edit-list-close>Cancel</button>
+          <button class="button primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const backdrop = document.getElementById("templateEditListBackdrop");
+      const closeButton = document.querySelector("[data-template-edit-list-close]");
+      const form = document.getElementById("templateEditListForm");
+      const nameInput = document.getElementById("templateEditListName");
+      const descInput = document.getElementById("templateEditListDescription");
+      const buttons = document.querySelectorAll("[data-open-template-edit]");
+
+      if (!backdrop || !closeButton || !form || !nameInput || !descInput || !buttons.length) return;
+
+      const open = (button) => {
+        const templateId = button.getAttribute("data-template-id");
+        const name = button.getAttribute("data-template-name") || "";
+        const description = button.getAttribute("data-template-description") || "";
+        form.action = `/templates/${templateId}/edit/`;
+        nameInput.value = name;
+        descInput.value = description;
+        backdrop.classList.add("active");
+      };
+
+      const close = () => backdrop.classList.remove("active");
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => open(button));
+      });
+
+      closeButton.addEventListener("click", close);
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) {
+          close();
+        }
+      });
+    })();
+  </script>
+{% endblock %}

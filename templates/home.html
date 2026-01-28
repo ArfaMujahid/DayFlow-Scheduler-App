@@ -1,0 +1,74 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Dayflow{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/home.css' %}" />
+{% endblock %}
+{% block content %}
+  <div class="page">
+    {% if request.user.is_authenticated %}
+      <section class="home-grid">
+        <div class="card">
+          <h2>Current activity</h2>
+          <div id="homeCurrent" class="current-card">
+            <p class="muted">Loading current activity...</p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Activity breakdown</h2>
+          <div id="homeBreakdown" class="stat-list">
+            <p class="muted">Loading stats...</p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Daily trend</h2>
+          <div id="homeTrend" class="trend">
+            <p class="muted">Loading trend...</p>
+          </div>
+        </div>
+      </section>
+    {% else %}
+      <header class="hero">
+        <div class="brand">
+          <div class="logo">DF</div>
+          <div class="brand-text">
+            <div class="title">Dayflow</div>
+            <div class="subtitle">Own your hours. Shape your week.</div>
+          </div>
+        </div>
+        <div class="hero-copy">
+          <h1>Plan smarter days without the chaos.</h1>
+          <p>Dayflow turns scattered to-dos into a focused schedule, with gentle nudges that keep your week on track.</p>
+          <div class="actions">
+            <a class="button primary" href="{% url 'account_signup' %}">Get started</a>
+            <a class="button ghost" href="{% url 'account_login' %}">Log in</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="features">
+        <div class="feature">
+          <h3>Block by focus</h3>
+          <p>Drag your priorities into time blocks and protect deep work.</p>
+        </div>
+        <div class="feature">
+          <h3>Track the wins</h3>
+          <p>See what you actually finished and iterate on your rhythm.</p>
+        </div>
+        <div class="feature">
+          <h3>Sync with Google</h3>
+          <p>Bring your calendar along without losing control.</p>
+        </div>
+      </section>
+
+      <section class="cta">
+        <h2>Ready to tune your week?</h2>
+        <a class="button primary" href="{% url 'account_signup' %}">Create your account</a>
+      </section>
+    {% endif %}
+  </div>
+
+  {% if request.user.is_authenticated %}
+    <script src="{% static 'js/home.js' %}"></script>
+  {% endif %}
+{% endblock %}

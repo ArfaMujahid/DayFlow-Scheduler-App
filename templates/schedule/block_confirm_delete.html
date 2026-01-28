@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block title %}Delete Block - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Delete Block</h1>
+      <p class="page-subtitle">This will remove the block permanently.</p>
+    </div>
+    <a class="button ghost" href="{% url 'schedule:schedule' %}">Back</a>
+  </div>
+
+  <div class="card">
+    <p>Delete this block?</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions">
+        <button class="button primary" type="submit">Delete</button>
+        <a class="button ghost" href="{% url 'schedule:schedule' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "app_base.html" %}
+{% block title %}Settings - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Defaults, appearance, and timeline preferences.</p>
+    </div>
+    <a class="button ghost" href="/calendar/settings/">Calendar settings</a>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="settings-grid">
+      <div class="card">
+        <h2>Defaults</h2>
+        <label class="field">
+          <span>Default activity</span>
+          {{ form.default_activity }}
+        </label>
+        <label class="field">
+          <span>Default reminders (minutes before start)</span>
+          {{ form.default_reminders_minutes }}
+        </label>
+        <label class="field">
+          <span>Auto-apply defaults</span>
+          {{ form.auto_apply_defaults }}
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Appearance</h2>
+        <label class="field">
+          <span>Theme</span>
+          {{ form.theme }}
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Timeline</h2>
+        <label class="field">
+          <span>Start of day hour</span>
+          {{ form.start_of_day_hour }}
+        </label>
+        <label class="field">
+          <span>Use 24-hour time</span>
+          {{ form.is_24_hour }}
+        </label>
+        <label class="field">
+          <span>Show ended blocks</span>
+          {{ form.show_ended_blocks }}
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Calendar & Sync</h2>
+        <label class="field">
+          <span>Delete calendar events on block delete</span>
+          {{ form.delete_calendar_events }}
+        </label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="button primary" type="submit">Save settings</button>
+    </div>
+  </form>
+{% endblock %}

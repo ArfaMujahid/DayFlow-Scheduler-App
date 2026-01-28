@@ -1,0 +1,157 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% load schedule_extras %}
+{% block title %}Schedule - TimeTune{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/schedule.css' %}" />
+{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Schedule</h1>
+      <p class="page-subtitle">{{ selected_date }}</p>
+    </div>
+    <div class="actions">
+      <a class="button ghost" href="{% url 'schedule:day_schedule' prev_date %}">Prev</a>
+      <a class="button ghost" href="{% url 'schedule:schedule' %}">Today</a>
+      <a class="button ghost" href="{% url 'schedule:day_schedule' next_date %}">Next</a>
+      <a class="button ghost" href="{% url 'schedule:week_schedule_date' selected_date %}">Weekly</a>
+      <a class="button primary" href="{% url 'schedule:block_create' %}?date={{ selected_date }}">Add Block</a>
+      <a class="button ghost" href="{% url 'templates_app:save_day_as_template' %}?date={{ selected_date }}">Save as Template</a>
+      <a class="button ghost" href="{% url 'schedule:conflicts' selected_date %}">Conflicts</a>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="card">
+      <h2>Current activity</h2>
+      <div id="currentActivity" class="current-card">
+        <p class="muted">No current block.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Notifications</h2>
+      <div id="notifications" class="notifications">
+        <p class="muted">No upcoming notifications.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="actions">
+        <button class="button ghost" type="button" data-shift="-15">Shift -15m</button>
+        <button class="button ghost" type="button" data-shift="15">Shift +15m</button>
+        <input class="search" type="number" min="-240" max="240" step="5" placeholder="Custom minutes" id="customShift" />
+        <button class="button ghost" type="button" data-shift="custom">Shift Custom</button>
+        <input class="search" type="number" min="0" max="1439" step="5" placeholder="Gap start (min)" id="gapStart" />
+        <input class="search" type="number" min="5" max="240" step="5" placeholder="Gap minutes" id="gapMinutes" />
+        <button class="button ghost" type="button" data-gap>Insert Gap</button>
+        <button class="button ghost" type="button" data-delete>Delete Selected</button>
+      </div>
+      <label class="select-all">
+        <input type="checkbox" id="selectAll" />
+        Select all
+      </label>
+    </div>
+
+    <div class="timeline" data-date="{{ selected_date|date:'Y-m-d' }}">
+      {% for block in blocks_list %}
+        <div class="block-row {% if block.id in overlap_ids %}overlap{% endif %}" draggable="true" data-block-id="{{ block.id }}" data-start="{{ block.start_time_minutes }}" data-end="{{ block.end_time_minutes }}" data-title="{{ block.title|default:'Untitled block' }}">
+          <label class="block-select">
+            <input type="checkbox" class="block-checkbox" value="{{ block.id }}" />
+          </label>
+          <div class="time">
+            {{ block.get_start_time }} - {{ block.get_end_time }}
+          </div>
+          <div class="block-card">
+            <div class="block-title">
+              {{ block.title|default:"Untitled block" }}
+            </div>
+            <div class="block-meta">
+              <div class="meta-row">
+                <span class="meta">
+                  Activities:
+                  {% for activity in block.activities.all %}
+                    <span class="pill" style="background: {{ activity.color }};">{{ activity.name }}</span>
+                  {% endfor %}
+                </span>
+                {% if block.tags.count %}
+                  <span class="meta">
+                    Tags:
+                    {% for tag in block.tags.all %}
+                      <span class="pill" style="background: {{ tag.color|default:'var(--panel-strong)' }};">{{ tag.name }}</span>
+                    {% endfor %}
+                  </span>
+                {% endif %}
+              </div>
+              {% if block.reminder_config %}
+                <span class="meta">Reminders set</span>
+              {% endif %}
+              {% if block.calendar_sync %}
+                <span class="meta">Sync: {{ block.calendar_sync.sync_status }}</span>
+              {% else %}
+                <span class="meta">Sync: not connected</span>
+              {% endif %}
+            </div>
+            {% if block.notes %}
+              <p class="muted">{{ block.notes }}</p>
+            {% endif %}
+            <div class="actions">
+              <button class="button ghost" type="button" data-move="-15">Move -15m</button>
+              <button class="button ghost" type="button" data-move="15">Move +15m</button>
+              <a class="button ghost" href="{% url 'schedule:block_edit' block.id %}">Edit</a>
+              <button
+                class="button ghost"
+                type="button"
+                data-confirm-delete
+                data-delete-url="{% url 'schedule:block_delete' block.id %}"
+                data-delete-message="Delete this block?"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+        {% with next_block=blocks_list|get_item:forloop.counter %}
+          {% if next_block %}
+            {% with gap=block|gap_minutes:next_block %}
+              {% if gap > 0 %}
+                <a class="gap-row" href="{% url 'schedule:block_create' %}?date={{ selected_date }}&start_time={{ block.end_time_minutes|time_of_day }}&end_time={{ next_block.start_time_minutes|time_of_day }}" aria-label="Gap between activities">
+                  <span></span>
+                  <span class="gap-label">Gap:</span>
+                  <span class="gap-value">{{ gap|format_minutes }}</span>
+                </a>
+              {% endif %}
+            {% endwith %}
+          {% endif %}
+        {% endwith %}
+      {% empty %}
+        <div class="empty">
+          <p>No blocks today.</p>
+          <a class="button primary" href="{% url 'schedule:block_create' %}?date={{ selected_date }}">Add block</a>
+          <a class="button ghost" href="{% url 'templates_app:templates_list' %}">Apply template</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if today_activities %}
+    <div class="card">
+      <h2>Today summary</h2>
+      <div class="grid">
+        {% for item in today_activities %}
+          <div class="item">
+            <div class="item-title">
+              <span class="swatch" style="background: {{ item.color }}"></span>
+              <span>{{ item.name }}</span>
+            </div>
+            <div class="badge">{{ item.total_minutes }} min</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <script src="{% static 'js/schedule.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}{{ form_title }} - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">{{ form_title }}</h1>
+      <p class="page-subtitle">Tags help with search and filtering.</p>
+    </div>
+    <a class="button ghost" href="{% url 'activities:tags_list' %}">Back to Tags</a>
+  </div>
+
+  <div class="card">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" value="{{ tag.name|default:'' }}" required />
+      </label>
+      <label class="field">
+        <span>Color (optional)</span>
+        <input type="color" name="color" value="{{ tag.color|default:'#f6a1c7' }}" />
+      </label>
+      <div class="actions">
+        <button class="button primary" type="submit">Save</button>
+        <a class="button ghost" href="{% url 'activities:tags_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

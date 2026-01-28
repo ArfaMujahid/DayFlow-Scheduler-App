@@ -1,0 +1,23 @@
+# Core Django
+django==5.2.10
+psycopg2-binary==2.9.11
+python-decouple==3.8
+djangorestframework==3.16.1
+
+# Authentication & Social
+django-allauth==65.14.0
+django-cors-headers==4.9.0
+
+# Google APIs
+google-api-python-client==2.188.0
+google-auth-httplib2==0.3.0
+google-auth-oauthlib==1.2.4
+
+# Development & Deployment
+django-extensions==4.1
+django-debug-toolbar==6.2.0
+gunicorn==24.0.0
+whitenoise==6.11.0
+PyJWT==2.10.1
+cryptography==46.0.3
+django-widget-tweaks==1.5.1

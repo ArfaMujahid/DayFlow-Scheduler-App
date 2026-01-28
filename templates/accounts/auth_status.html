@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}Auth Status - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Google Auth Status</h1>
+      <p class="page-subtitle">Identity + connection health.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Account</h2>
+    <div class="badge">Email: {{ request.user.email }}</div>
+    <div class="badge">Google ID: {{ request.user.google_id|default:"not linked" }}</div>
+    {% if request.user.avatar_url %}
+      <div class="badge">Avatar URL linked</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Social connection</h2>
+    {% if social_account %}
+      <p class="muted">Connected via Google.</p>
+      <div class="actions">
+        <a class="button ghost" href="/accounts/google/login/">Re-auth Google</a>
+      </div>
+    {% else %}
+      <p class="muted">No Google social account found.</p>
+      <div class="actions">
+        <a class="button primary" href="/accounts/google/login/">Connect Google</a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

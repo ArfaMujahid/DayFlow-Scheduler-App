@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+.venv/
+venv/
+ENV/
+.env/
+
+# Django
+*.sqlite3
+/db.sqlite3
+/media/
+/staticfiles/
+
+# Environment files
+.env
+.env.*
+
+# Logs
+*.log
+
+# Requirements docs
+TimeTune_Web_UI_Requirements.txt
+TimeTune_WebApp_Requirements.txt
+implementation_todo.md
+
+# Tooling
+.pytest_cache/
+.coverage
+.mypy_cache/
+.ruff_cache/
+
+# IDEs/editors
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Queue storage (local)
+__queuestorage__/

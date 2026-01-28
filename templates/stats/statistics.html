@@ -1,0 +1,64 @@
+{% extends "app_base.html" %}
+{% block title %}Statistics - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Statistics</h1>
+      <p class="page-subtitle">{{ start_date }} to {{ end_date }} ({{ overlap_policy }})</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form class="toolbar" method="get">
+      <select class="select" name="period">
+        <option value="day" {% if period == 'day' %}selected{% endif %}>Day</option>
+        <option value="week" {% if period == 'week' %}selected{% endif %}>Week</option>
+        <option value="month" {% if period == 'month' %}selected{% endif %}>Month</option>
+        <option value="custom" {% if period == 'custom' %}selected{% endif %}>Custom</option>
+      </select>
+      <input class="search" type="date" name="start" value="{{ start_date|date:'Y-m-d' }}" />
+      <input class="search" type="date" name="end" value="{{ end_date|date:'Y-m-d' }}" />
+      <button class="button ghost" type="submit">Apply</button>
+      <a class="button ghost" href="/stats/">Reset</a>
+    </form>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stats-left">
+      <div class="card">
+        <h2>Total tracked</h2>
+        <div class="badge">{{ total_tracked_hours }} hours</div>
+        <div class="badge">{{ total_blocks }} blocks</div>
+      </div>
+      <div class="card">
+        <h2>Activity breakdown</h2>
+        <div class="grid">
+          {% for item in activity_stats %}
+            <div class="item">
+              <div class="item-title">
+                <span class="swatch" style="background: {{ item.color }}"></span>
+                <span>{{ item.name }}</span>
+              </div>
+              <div class="badge">{{ item.total_hours }}h</div>
+            </div>
+          {% empty %}
+            <div class="item">
+              <p>No activity data in this range.</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Trend</h2>
+      <div class="trend">
+        {% for day in daily_stats %}
+          <div class="trend-row">
+            <span class="muted">{{ day.label }}</span>
+            <strong>{{ day.total_hours }}h</strong>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

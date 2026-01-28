@@ -1,0 +1,178 @@
+{% extends "app_base.html" %}
+{% load schedule_extras %}
+{% load schedule_extras %}
+{% block title %}{{ template.name }} - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">{{ template.name }}</h1>
+      <p class="page-subtitle">{{ template.description|default:"One-day template" }}</p>
+    </div>
+    <div class="actions">
+      <button class="button ghost" type="button" data-open-template-edit>Edit</button>
+      <button class="button ghost" type="button" data-open-template-apply>Apply</button>
+      <a class="button primary" href="{% url 'templates_app:template_block_create' template.id %}">Add Block</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="list-stack">
+      {% for block in blocks_list %}
+        <div class="item">
+          <div class="item-title">
+            <span>{{ block.start_time_minutes|time_of_day }} - {{ block.end_time_minutes|time_of_day }}</span>
+            {% if block.title %}
+              <span>• {{ block.title }}</span>
+            {% endif %}
+          </div>
+          <div class="meta-row">
+            <div class="badge">
+              Activities:
+              {% for activity in block.activities.all %}
+                <span class="pill" style="background: {{ activity.color }};">{{ activity.name }}</span>
+              {% endfor %}
+            </div>
+            {% if block.tags.count %}
+              <div class="badge">
+                Tags:
+                {% for tag in block.tags.all %}
+                  <span class="pill" style="background: {{ tag.color|default:'var(--panel-strong)' }};">{{ tag.name }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          {% if block.notes %}
+            <p class="muted">{{ block.notes }}</p>
+          {% endif %}
+          <div class="actions">
+            <a class="button ghost" href="{% url 'templates_app:template_block_edit' block.id %}">Edit</a>
+            <button
+              class="button ghost"
+              type="button"
+              data-confirm-delete
+              data-delete-url="{% url 'templates_app:template_block_delete' block.id %}"
+              data-delete-message="Delete this template block?"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+        {% with next_block=blocks_list|get_item:forloop.counter %}
+          {% if next_block %}
+            {% with gap=block|gap_minutes:next_block %}
+              {% if gap > 0 %}
+                <a
+                  class="gap-card"
+                  href="{% url 'templates_app:template_block_create' template.id %}?start_time={{ block.end_time_minutes|time_of_day }}&end_time={{ next_block.start_time_minutes|time_of_day }}"
+                  aria-label="Add block in gap"
+                >
+                  <div class="gap-title">Gap</div>
+                  <div class="gap-time">{{ gap|format_minutes }}</div>
+                </a>
+              {% endif %}
+            {% endwith %}
+          {% endif %}
+        {% endwith %}
+      {% empty %}
+        <div class="item">
+          <p>No blocks yet. Add your first block.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="templateApplyBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="templateApplyTitle">
+      <h3 id="templateApplyTitle">Apply "{{ template.name }}"</h3>
+      <p>Apply this one-day template to any date.</p>
+      <form class="form" method="post" action="{% url 'templates_app:template_apply' template.id %}">
+        {% csrf_token %}
+        <label class="field">
+          <span>Date</span>
+          <input type="date" name="date" value="{{ today }}" required />
+        </label>
+        <label class="field">
+          <span>Policy</span>
+          <select name="policy">
+            <option value="merge_into_day">Merge into day</option>
+            <option value="replace_day">Replace day</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Conflict resolution</span>
+          <select name="conflict_resolution">
+            <option value="allow_overlaps">Allow overlaps</option>
+            <option value="shift">Shift</option>
+            <option value="replace_conflicts">Replace conflicts</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button class="button ghost" type="button" data-template-apply-close>Cancel</button>
+          <button class="button primary" type="submit">Apply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="templateEditBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="templateEditTitle">
+      <h3 id="templateEditTitle">Edit "{{ template.name }}"</h3>
+      <p>Update the name or description of this template.</p>
+      <form class="form" method="post" action="{% url 'templates_app:template_edit' template.id %}">
+        {% csrf_token %}
+        <label class="field">
+          <span>Name</span>
+          <input type="text" name="name" value="{{ template.name|default:'' }}" required />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <input type="text" name="description" value="{{ template.description|default:'' }}" />
+        </label>
+        <div class="modal-actions">
+          <button class="button ghost" type="button" data-template-edit-close>Cancel</button>
+          <button class="button primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const backdrop = document.getElementById("templateApplyBackdrop");
+      const openButton = document.querySelector("[data-open-template-apply]");
+      const closeButton = document.querySelector("[data-template-apply-close]");
+      if (!backdrop || !openButton || !closeButton) return;
+
+      const open = () => backdrop.classList.add("active");
+      const close = () => backdrop.classList.remove("active");
+
+      openButton.addEventListener("click", open);
+      closeButton.addEventListener("click", close);
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) {
+          close();
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const backdrop = document.getElementById("templateEditBackdrop");
+      const openButton = document.querySelector("[data-open-template-edit]");
+      const closeButton = document.querySelector("[data-template-edit-close]");
+      if (!backdrop || !openButton || !closeButton) return;
+
+      const open = () => backdrop.classList.add("active");
+      const close = () => backdrop.classList.remove("active");
+
+      openButton.addEventListener("click", open);
+      closeButton.addEventListener("click", close);
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) {
+          close();
+        }
+      });
+    })();
+  </script>
+{% endblock %}

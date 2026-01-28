@@ -1,0 +1,45 @@
+{% extends "app_base.html" %}
+{% block title %}Save Day as Template - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Save Day as Template</h1>
+      <p class="page-subtitle">Turn a planned day into a reusable template.</p>
+    </div>
+    <a class="button ghost" href="{% url 'schedule:schedule' %}">Back to Schedule</a>
+  </div>
+
+  <div class="card">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <label class="field">
+        <span>Date</span>
+        <input type="date" name="date" value="{{ request.GET.date|default:today }}" required />
+      </label>
+      <label class="field">
+        <span>Template name</span>
+        <input type="text" name="name" placeholder="e.g. Deep Work Day" required />
+      </label>
+      <label class="field">
+        <span>Include titles</span>
+        <input type="checkbox" name="include_titles" checked />
+      </label>
+      <label class="field">
+        <span>Include notes</span>
+        <input type="checkbox" name="include_notes" checked />
+      </label>
+      <label class="field">
+        <span>Include tags</span>
+        <input type="checkbox" name="include_tags" checked />
+      </label>
+      <label class="field">
+        <span>Include reminders</span>
+        <input type="checkbox" name="include_reminders" checked />
+      </label>
+      <div class="actions">
+        <button class="button primary" type="submit">Create Template</button>
+        <a class="button ghost" href="{% url 'schedule:schedule' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

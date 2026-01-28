@@ -1,0 +1,63 @@
+{% extends "app_base.html" %}
+{% block title %}Tag Picker - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Pick a Tag</h1>
+      <p class="page-subtitle">Use tags to filter and categorize blocks.</p>
+    </div>
+    <a class="button ghost" href="{% url 'activities:tags_list' %}">Back to Tags</a>
+  </div>
+
+  <div class="card">
+    {% if selected_id %}
+      <div class="message success">Selected tag ID: {{ selected_id }}</div>
+    {% endif %}
+    <form class="toolbar" method="get">
+      <input class="search" type="text" name="q" placeholder="Search tags" value="{{ search }}" />
+      <select class="select" name="sort">
+        <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Recent</option>
+        <option value="custom" {% if sort == 'custom' %}selected{% endif %}>Custom order</option>
+        <option value="alpha" {% if sort == 'alpha' %}selected{% endif %}>A-Z</option>
+      </select>
+      <button class="button ghost" type="submit">Apply</button>
+      <a class="button ghost" href="{% url 'activities:tags_picker' %}">Reset</a>
+    </form>
+
+    {% if recent_tags %}
+      <div class="section">
+        <h2>Recent</h2>
+        <div class="grid">
+          {% for tag in recent_tags %}
+            <div class="item">
+              <div class="item-title">
+                <span class="swatch" style="background: {{ tag.color|default:'#f6a1c7' }}"></span>
+                <span>{{ tag.name }}</span>
+              </div>
+              <a class="button primary" href="?selected={{ tag.id }}&q={{ search }}&sort={{ sort }}">Select</a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="section">
+      <h2>All tags</h2>
+      <div class="grid">
+        {% for tag in tags %}
+          <div class="item">
+            <div class="item-title">
+              <span class="swatch" style="background: {{ tag.color|default:'#f6a1c7' }}"></span>
+              <span>{{ tag.name }}</span>
+            </div>
+            <a class="button primary" href="?selected={{ tag.id }}&q={{ search }}&sort={{ sort }}">Select</a>
+          </div>
+        {% empty %}
+          <div class="item">
+            <p>No tags found.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

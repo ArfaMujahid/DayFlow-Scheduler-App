@@ -1,0 +1,71 @@
+{% extends "app_base.html" %}
+{% block title %}Activities - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Activities</h1>
+      <p class="page-subtitle">Manage activity categories, colors, and icons.</p>
+    </div>
+    <a class="button primary" href="{% url 'activities:activity_create' %}">New Activity</a>
+  </div>
+
+  <div class="card">
+    <form class="toolbar" method="get">
+      <input class="search" type="text" name="q" placeholder="Search activities" value="{{ search }}" />
+      <select class="select" name="sort">
+        <option value="custom" {% if sort == 'custom' %}selected{% endif %}>Custom order</option>
+        <option value="alpha" {% if sort == 'alpha' %}selected{% endif %}>A-Z</option>
+        <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Recently updated</option>
+      </select>
+      <button class="button ghost" type="submit">Apply</button>
+      <a class="button ghost" href="{% url 'activities:activities_list' %}">Reset</a>
+      <a class="button ghost" href="{% url 'activities:activities_picker' %}">Open Picker</a>
+    </form>
+    <div class="grid">
+      {% for activity in activities %}
+        <div class="item">
+          <div class="item-title">
+            <span class="swatch" style="background: {{ activity.color }}"></span>
+            <span>{{ activity.name }}</span>
+          </div>
+          <div class="badge">Icon: {{ activity.icon }}</div>
+          <div class="actions">
+            <a class="button ghost" href="{% url 'activities:activity_reorder' activity.id 'up' %}">Move up</a>
+            <a class="button ghost" href="{% url 'activities:activity_reorder' activity.id 'down' %}">Move down</a>
+            <a class="button ghost" href="{% url 'activities:activity_edit' activity.id %}">Edit</a>
+            <button
+              class="button ghost"
+              type="button"
+              data-confirm-delete
+              data-delete-url="{% url 'activities:activity_delete' activity.id %}"
+              data-delete-message="Archive &quot;{{ activity.name }}&quot;?"
+            >
+              Archive
+            </button>
+          </div>
+        </div>
+      {% empty %}
+        <div class="item">
+          <p>No activities yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if archived_activities %}
+    <div class="card">
+      <h2>Archived</h2>
+      <div class="grid">
+        {% for activity in archived_activities %}
+          <div class="item">
+            <div class="item-title">
+              <span class="swatch" style="background: {{ activity.color }}"></span>
+              <span>{{ activity.name }}</span>
+            </div>
+            <div class="badge">Icon: {{ activity.icon }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "app_base.html" %}
+{% block title %}{{ form_title }} - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">{{ form_title }}</h1>
+      <p class="page-subtitle">Set a name, color, and icon label.</p>
+    </div>
+    <a class="button ghost" href="{% url 'activities:activities_list' %}">Back to Activities</a>
+  </div>
+
+  <div class="card">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" value="{{ activity.name|default:'' }}" required />
+      </label>
+      <label class="field">
+        <span>Color</span>
+        <input type="color" name="color" value="{{ activity.color|default:'#f26aa5' }}" required />
+      </label>
+      <label class="field">
+        <span>Icon</span>
+        <input type="text" name="icon" value="{{ activity.icon|default:'' }}" placeholder="e.g. bolt, brain, book" required />
+      </label>
+      <div class="actions">
+        <button class="button primary" type="submit">Save</button>
+        <a class="button ghost" href="{% url 'activities:activities_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

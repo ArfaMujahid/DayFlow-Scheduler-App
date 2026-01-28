@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block title %}Continue with {{ provider.name }} - TimeTune{% endblock %}
+{% block content %}
+<h1>Continue with {{ provider.name }}</h1>
+<p class="lead">Finish signing in securely.</p>
+
+<form method="post">
+  {% csrf_token %}
+  <button class="button primary" type="submit">Continue</button>
+</form>
+
+<p class="switch"><a href="{% url 'account_login' %}">Back to login</a></p>
+{% endblock %}

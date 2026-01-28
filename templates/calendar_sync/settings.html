@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}
+{% block title %}Calendar Settings - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Calendar Settings</h1>
+      <p class="page-subtitle">Choose a calendar and sync behavior.</p>
+    </div>
+    <a class="button ghost" href="{% url 'calendar_sync:sync_status' %}">Back to Sync</a>
+  </div>
+
+  <div class="card">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <label class="field">
+        <span>Available calendars</span>
+        <select name="default_calendar_id">
+          <option value="">Select a calendar</option>
+          {% for cal in calendars %}
+            <option value="{{ cal.id }}" {% if settings.default_calendar_id == cal.id %}selected{% endif %}>
+              {{ cal.summary }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Or create new calendar</span>
+        <input type="text" name="create_calendar_name" placeholder="TimeTune Schedule" />
+      </label>
+      <label class="field">
+        <span>Delete Google events when blocks are deleted</span>
+        <input type="checkbox" name="delete_calendar_events" {% if settings.delete_calendar_events %}checked{% endif %} />
+      </label>
+      <div class="actions">
+        <button class="button primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% block title %}Apply Template - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Apply "{{ template.name }}"</h1>
+      <p class="page-subtitle">Apply this one-day template to any date.</p>
+    </div>
+    <a class="button ghost" href="{% url 'templates_app:template_detail' template.id %}">Back</a>
+  </div>
+
+  <div class="card">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <label class="field">
+        <span>Date</span>
+        <input type="date" name="date" value="{{ today }}" required />
+      </label>
+      <label class="field">
+        <span>Policy</span>
+        <select name="policy">
+          <option value="merge_into_day">Merge into day</option>
+          <option value="replace_day">Replace day</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Conflict resolution</span>
+        <select name="conflict_resolution">
+          <option value="allow_overlaps">Allow overlaps</option>
+          <option value="shift">Shift</option>
+          <option value="replace_conflicts">Replace conflicts</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="button primary" type="submit">Apply</button>
+        <a class="button ghost" href="{% url 'templates_app:template_detail' template.id %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

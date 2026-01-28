@@ -1,0 +1,60 @@
+{% extends "app_base.html" %}
+{% load schedule_extras %}
+{% block title %}{{ form_title }} - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">{{ form_title }}</h1>
+      <p class="page-subtitle">Define time, activities, tags, and notes.</p>
+    </div>
+    <a class="button ghost" href="{% url 'templates_app:template_detail' template.id %}">Back to Template</a>
+  </div>
+
+  <div class="card">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <label class="field">
+        <span>Start time</span>
+        <input type="time" name="start_time" value="{{ block.start_time_minutes|time_of_day|default:'' }}" required />
+      </label>
+      <label class="field">
+        <span>End time</span>
+        <input type="time" name="end_time" value="{{ block.end_time_minutes|time_of_day|default:'' }}" required />
+      </label>
+      <label class="field">
+        <span>Title</span>
+        <input type="text" name="title" value="{{ block.title|default:'' }}" />
+      </label>
+      <label class="field">
+        <span>Activities (select at least one)</span>
+        <select name="activities" required>
+          <option value="" disabled {% if not block %}selected{% endif %}>Select an activity</option>
+          {% for activity in activities %}
+            <option value="{{ activity.id }}" {% if block and activity in block.activities.all %}selected{% endif %}>
+              {{ activity.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Tags</span>
+        <select name="tags">
+          <option value="">No tag</option>
+          {% for tag in tags %}
+            <option value="{{ tag.id }}" {% if block and tag in block.tags.all %}selected{% endif %}>
+              {{ tag.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Notes</span>
+        <input type="text" name="notes" value="{{ block.notes|default:'' }}" />
+      </label>
+      <div class="actions">
+        <button class="button primary" type="submit">Save</button>
+        <a class="button ghost" href="{% url 'templates_app:template_detail' template.id %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

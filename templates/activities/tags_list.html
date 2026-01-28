@@ -1,0 +1,53 @@
+{% extends "app_base.html" %}
+{% block title %}Tags - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Tags</h1>
+      <p class="page-subtitle">Label blocks with quick tags.</p>
+    </div>
+    <a class="button primary" href="{% url 'activities:tag_create' %}">New Tag</a>
+  </div>
+
+  <div class="card">
+    <form class="toolbar" method="get">
+      <input class="search" type="text" name="q" placeholder="Search tags" value="{{ search }}" />
+      <select class="select" name="sort">
+        <option value="custom" {% if sort == 'custom' %}selected{% endif %}>Custom order</option>
+        <option value="alpha" {% if sort == 'alpha' %}selected{% endif %}>A-Z</option>
+        <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Recently updated</option>
+      </select>
+      <button class="button ghost" type="submit">Apply</button>
+      <a class="button ghost" href="{% url 'activities:tags_list' %}">Reset</a>
+      <a class="button ghost" href="{% url 'activities:tags_picker' %}">Open Picker</a>
+    </form>
+    <div class="grid">
+      {% for tag in tags %}
+        <div class="item">
+          <div class="item-title">
+            <span class="swatch" style="background: {{ tag.color|default:'#f6a1c7' }}"></span>
+            <span>{{ tag.name }}</span>
+          </div>
+          <div class="actions">
+            <a class="button ghost" href="{% url 'activities:tag_reorder' tag.id 'up' %}">Move up</a>
+            <a class="button ghost" href="{% url 'activities:tag_reorder' tag.id 'down' %}">Move down</a>
+            <a class="button ghost" href="{% url 'activities:tag_edit' tag.id %}">Edit</a>
+            <button
+              class="button ghost"
+              type="button"
+              data-confirm-delete
+              data-delete-url="{% url 'activities:tag_delete' tag.id %}"
+              data-delete-message="Delete &quot;{{ tag.name }}&quot;?"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      {% empty %}
+        <div class="item">
+          <p>No tags yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

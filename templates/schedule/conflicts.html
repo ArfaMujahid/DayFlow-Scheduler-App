@@ -1,0 +1,37 @@
+{% extends "app_base.html" %}
+{% block title %}Conflicts - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Conflicts</h1>
+      <p class="page-subtitle">{{ selected_date }}</p>
+    </div>
+    <a class="button ghost" href="{% url 'schedule:day_schedule' selected_date %}">Back to day</a>
+  </div>
+
+  <div class="card">
+    {% if overlap_pairs %}
+      <div class="grid">
+        {% for pair in overlap_pairs %}
+          <div class="item">
+            <div class="item-title">
+              <span>Overlap</span>
+            </div>
+            <p class="muted">
+              {{ pair.0.get_start_time }}-{{ pair.0.get_end_time }}: {{ pair.0.title|default:"Untitled" }}
+            </p>
+            <p class="muted">
+              {{ pair.1.get_start_time }}-{{ pair.1.get_end_time }}: {{ pair.1.title|default:"Untitled" }}
+            </p>
+            <div class="actions">
+              <a class="button ghost" href="{% url 'schedule:block_edit' pair.0.id %}">Edit First</a>
+              <a class="button ghost" href="{% url 'schedule:block_edit' pair.1.id %}">Edit Second</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No conflicts for this day.</p>
+    {% endif %}
+  </div>
+{% endblock %}

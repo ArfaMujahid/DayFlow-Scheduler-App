@@ -1,0 +1,42 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% load schedule_extras %}
+{% block title %}Weekly Schedule - TimeTune{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/schedule.css' %}" />
+{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Weekly Schedule</h1>
+      <p class="page-subtitle">{{ week_start }} - {{ week_end }}</p>
+    </div>
+    <div class="actions">
+      <a class="button ghost" href="{% url 'schedule:week_schedule_date' prev_week %}">Prev week</a>
+      <a class="button ghost" href="{% url 'schedule:week_schedule' %}">This week</a>
+      <a class="button ghost" href="{% url 'schedule:week_schedule_date' next_week %}">Next week</a>
+      <a class="button ghost" href="{% url 'schedule:schedule' %}">Daily view</a>
+    </div>
+  </div>
+
+  <div class="week-grid">
+    {% for day in week_dates %}
+      <div class="week-day card">
+        <div class="week-day-header">
+          <strong>{{ day }}</strong>
+          <a class="button ghost" href="{% url 'schedule:day_schedule' day %}">Open</a>
+        </div>
+        <div class="week-blocks">
+          {% for block in blocks_by_date|get_item:day %}
+            <div class="week-block">
+              <span class="time">{{ block.get_start_time }} - {{ block.get_end_time }}</span>
+              <span>{{ block.title|default:"Untitled block" }}</span>
+            </div>
+          {% empty %}
+            <p class="muted">No blocks</p>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

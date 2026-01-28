@@ -1,0 +1,60 @@
+{% extends "app_base.html" %}
+{% block title %}Calendar Sync - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Calendar Sync</h1>
+      <p class="page-subtitle">
+        Default calendar: {{ settings.default_calendar_id|default:"not set" }}
+      </p>
+    </div>
+    <div class="actions">
+      <a class="button ghost" href="{% url 'calendar_sync:calendar_settings' %}">Settings</a>
+      <a class="button ghost" href="{% url 'calendar_sync:connect_google' %}">Connect Google</a>
+      <a class="button ghost" href="{% url 'calendar_sync:disconnect_google' %}">Disconnect</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="badge">Pending queue: {{ pending_syncs }}</div>
+      <form method="post" action="{% url 'calendar_sync:sync_today' %}">
+        {% csrf_token %}
+        <button class="button primary" type="submit">Sync today</button>
+      </form>
+    </div>
+    <form class="toolbar" method="post" action="{% url 'calendar_sync:sync_range' %}">
+      {% csrf_token %}
+      <input class="search" type="date" name="start" required />
+      <input class="search" type="date" name="end" required />
+      <button class="button ghost" type="submit">Sync range</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Recent blocks</h2>
+    <div class="grid">
+      {% for block in recent_blocks %}
+        <div class="item">
+          <div class="item-title">
+            <span>{{ block.date }} · {{ block.get_start_time }} - {{ block.get_end_time }}</span>
+          </div>
+          <p class="muted">{{ block.title|default:"Untitled block" }}</p>
+          <div class="badge">
+            Sync:
+            {% if block.calendar_sync %}
+              {{ block.calendar_sync.sync_status }}
+            {% else %}
+              not connected
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="item">
+          <p>No blocks yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
+

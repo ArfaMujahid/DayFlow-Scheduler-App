@@ -1,0 +1,105 @@
+﻿{% extends "app_base.html" %}
+{% load schedule_extras %}
+{% block title %}Blocks Library - Dayflow{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Blocks Library</h1>
+      <p class="page-subtitle">Search and filter blocks across dates.</p>
+    </div>
+    <a class="button primary" href="{% url 'schedule:block_create' %}">New Block</a>
+  </div>
+
+  <div class="card">
+    <form class="toolbar" method="get">
+      <input class="search" type="text" name="q" placeholder="Search title, notes, activity" value="{{ filters.q }}" />
+      <input class="search" type="date" name="start" value="{{ filters.start }}" />
+      <input class="search" type="date" name="end" value="{{ filters.end }}" />
+      <select class="select" name="activity">
+        <option value="">All activities</option>
+        {% for activity in activities %}
+          <option value="{{ activity.id }}" {% if filters.activity == activity.id|stringformat:"s" %}selected{% endif %}>{{ activity.name }}</option>
+        {% endfor %}
+      </select>
+      <select class="select" name="tag">
+        <option value="">All tags</option>
+        {% for tag in tags %}
+          <option value="{{ tag.id }}" {% if filters.tag == tag.id|stringformat:"s" %}selected{% endif %}>{{ tag.name }}</option>
+        {% endfor %}
+      </select>
+      <select class="select" name="sync">
+        <option value="">Sync status</option>
+        <option value="idle" {% if filters.sync == 'idle' %}selected{% endif %}>Idle</option>
+        <option value="pending" {% if filters.sync == 'pending' %}selected{% endif %}>Pending</option>
+        <option value="success" {% if filters.sync == 'success' %}selected{% endif %}>Success</option>
+        <option value="error" {% if filters.sync == 'error' %}selected{% endif %}>Error</option>
+      </select>
+      <label class="field">
+        <span>Reminders</span>
+        <input type="checkbox" name="reminders" value="1" {% if filters.reminders %}checked{% endif %} />
+      </label>
+      <label class="field">
+        <span>Hide ended</span>
+        <input type="checkbox" name="hide_ended" value="1" {% if filters.hide_ended %}checked{% endif %} />
+      </label>
+      <button class="button ghost" type="submit">Apply</button>
+      <a class="button ghost" href="{% url 'blocks:blocks_library' %}">Reset</a>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="list-stack">
+      {% for block in blocks %}
+        <div class="item">
+          <div class="item-title">
+            <span>{{ block.date|date:'Y-m-d' }} &middot; {{ block.get_start_time }} - {{ block.get_end_time }}</span>
+            {% if block.title %}
+              <span>&bull; {{ block.title }}</span>
+            {% endif %}
+          </div>
+          <div class="meta-row">
+            <div class="badge">
+              Activities:
+              {% for activity in block.activities.all %}
+                <span class="pill" style="background: {{ activity.color }};">{{ activity.name }}</span>
+              {% endfor %}
+            </div>
+            {% if block.tags.count %}
+              <div class="badge">
+                Tags:
+                {% for tag in block.tags.all %}
+                  <span class="pill" style="background: {{ tag.color|default:'var(--panel-strong)' }};">{{ tag.name }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          <div class="badge">
+            Sync: {% if block.calendar_sync %}{{ block.calendar_sync.sync_status }}{% else %}not connected{% endif %}
+          </div>
+          {% if block.reminder_config %}
+            <div class="badge">Reminders set</div>
+          {% endif %}
+          {% if block.notes %}
+            <p class="muted">{{ block.notes }}</p>
+          {% endif %}
+          <div class="actions">
+            <a class="button ghost" href="{% url 'schedule:block_edit' block.id %}">Edit</a>
+            <button
+              class="button ghost"
+              type="button"
+              data-confirm-delete
+              data-delete-url="{% url 'schedule:block_delete' block.id %}"
+              data-delete-message="Delete this block?"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      {% empty %}
+        <div class="item">
+          <p>No blocks found.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

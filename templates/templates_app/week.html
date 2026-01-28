@@ -1,0 +1,47 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% load schedule_extras %}
+{% block title %}Template Week - TimeTune{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/schedule.css' %}" />
+{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Template Week</h1>
+      <p class="page-subtitle">{{ week_start }} - {{ week_end }}</p>
+    </div>
+    <div class="actions">
+      <a class="button ghost" href="{% url 'templates_app:template_week_date' prev_week %}">Prev week</a>
+      <a class="button ghost" href="{% url 'templates_app:template_week' %}">This week</a>
+      <a class="button ghost" href="{% url 'templates_app:template_week_date' next_week %}">Next week</a>
+      <a class="button ghost" href="{% url 'templates_app:templates_list' %}">Templates</a>
+    </div>
+  </div>
+
+  <div class="week-grid">
+    {% for day in week_dates %}
+      <div class="week-day card">
+        <div class="week-day-header">
+          <strong>{{ day }}</strong>
+          <a class="button ghost" href="{% url 'schedule:day_schedule' day %}">Open day</a>
+        </div>
+        <div class="week-blocks">
+          {% for assignment in assignments_by_date|get_item:day %}
+            <div class="week-block">
+              <span class="time">Templates</span>
+              <span>
+                {% for template in assignment.templates.all %}
+                  {{ template.name }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+              </span>
+              <span class="muted">{{ assignment.policy }}</span>
+            </div>
+          {% empty %}
+            <p class="muted">No templates assigned</p>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "app_base.html" %}
+{% block title %}Template Assignments - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Assignments for {{ selected_date }}</h1>
+      <p class="page-subtitle">Add or remove templates for this day.</p>
+    </div>
+    <a class="button ghost" href="{% url 'templates_app:template_calendar' %}">Back to Calendar</a>
+  </div>
+
+  <div class="card">
+    <h2>Assigned templates</h2>
+    {% if assignment.templates.all %}
+      <div class="grid">
+        {% for template in assignment.templates.all %}
+          <div class="item">
+            <div class="item-title">{{ template.name }}</div>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="remove" />
+              <input type="hidden" name="template_id" value="{{ template.id }}" />
+              <button class="button ghost" type="submit">Remove</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No templates assigned.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Add template</h2>
+    <form class="form" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add" />
+      <label class="field">
+        <span>Template</span>
+        <select name="template_id" required>
+          {% for template in templates %}
+            <option value="{{ template.id }}">{{ template.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="actions">
+        <button class="button primary" type="submit">Add</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Clear day</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="clear" />
+      <button class="button ghost" type="submit">Clear assignments</button>
+    </form>
+  </div>
+{% endblock %}

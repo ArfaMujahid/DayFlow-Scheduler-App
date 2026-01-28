@@ -1,0 +1,42 @@
+{% extends "app_base.html" %}
+{% load schedule_extras %}
+{% block title %}Template Calendar - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Template Calendar</h1>
+      <p class="page-subtitle">{{ current_month|date:"F Y" }}</p>
+    </div>
+    <div class="actions">
+      <a class="button ghost" href="{% url 'templates_app:template_calendar_month' prev_month.year prev_month.month %}">Prev</a>
+      <a class="button ghost" href="{% url 'templates_app:template_calendar' %}">This month</a>
+      <a class="button ghost" href="{% url 'templates_app:template_calendar_month' next_month.year next_month.month %}">Next</a>
+    </div>
+  </div>
+
+  <div class="calendar-grid">
+    <div class="calendar-header">Mon</div>
+    <div class="calendar-header">Tue</div>
+    <div class="calendar-header">Wed</div>
+    <div class="calendar-header">Thu</div>
+    <div class="calendar-header">Fri</div>
+    <div class="calendar-header">Sat</div>
+    <div class="calendar-header">Sun</div>
+    {% for week in month_days %}
+      {% for day in week %}
+        <a class="calendar-cell {% if day.month != current_month.month %}outside{% endif %} {% if day == today %}today{% endif %}" href="{% url 'templates_app:template_calendar_day' day %}">
+          <div class="calendar-date">{{ day.day }}</div>
+          <div class="calendar-assignments">
+            {% for assignment in assignments_by_date|get_item:day %}
+              {% for template in assignment.templates.all %}
+                <span class="chip">{{ template.name }}</span>
+              {% endfor %}
+            {% empty %}
+              <span class="muted">No templates</span>
+            {% endfor %}
+          </div>
+        </a>
+      {% endfor %}
+    {% endfor %}
+  </div>
+{% endblock %}

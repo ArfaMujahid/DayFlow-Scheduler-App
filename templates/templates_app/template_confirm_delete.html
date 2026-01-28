@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block title %}Delete Template - TimeTune{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <div>
+      <h1 class="page-title">Delete Template</h1>
+      <p class="page-subtitle">This will remove the template and its blocks.</p>
+    </div>
+    <a class="button ghost" href="{% url 'templates_app:templates_list' %}">Back</a>
+  </div>
+
+  <div class="card">
+    <p>Delete "{{ template.name }}"?</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions">
+        <button class="button primary" type="submit">Delete</button>
+        <a class="button ghost" href="{% url 'templates_app:templates_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
