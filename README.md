@@ -1,7 +1,7 @@
-# TimeTune
+# DayFlow
 
 ## Introduction
-TimeTune is a time-blocking web app for planning your day, building reusable schedules, and syncing blocks to Google Calendar for reliable reminders.
+DayFlow is a time-blocking web app for planning your day, building reusable schedules, and syncing blocks to Google Calendar for reliable reminders.
 
 ## Description
 This Django-based project helps users create time blocks, organize them by activities and tags, and apply templates to plan faster. It also includes statistics views and optional Google Calendar sync.
